@@ -1,0 +1,9 @@
+file,count
+MainDatasetNeg.fasta,3
+MainDatasetPos.fasta,3
+DS_IndpNeg.fasta,3
+DS_IndpPos.fasta,3
+DS_TrainNeg,2
+DS_TrainPos,2
+DS_ValNeg,1
+DS_ValPos,1
