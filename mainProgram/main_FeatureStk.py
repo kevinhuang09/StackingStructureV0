@@ -196,7 +196,7 @@ def discoverFeatureTypeColumnMap(featureDict, sampleDataDict):
         featureTypeColumnMap[typeName] = columnList
 
     return featureTypeColumnMap
-def saveFeatureTypeReferenceTable(featureTypeColumnMap, savePath, removeList=None):
+def SaveFeatureTypeTable(featureTypeColumnMap, savePath, removeList=None):
     """
     依 discoverFeatureTypeColumnMap 動態抓出的欄位清單，統計每個 feature type 實際的 feature size，
     輸出成 xlsx：欄位為 Type, Feature Type, Feature Size[, Feature Number After Filtering]。
@@ -492,9 +492,9 @@ print(f"feature type 統計已儲存到{featureTypeStatPath}中")
 # 把獨立版本的欄位對照表，組成合併後的版本，再存檔
 # os.makedirs(featureStatPath, exist_ok=True)
 mergedFeatureTypeColumnMap = buildMergedFeatureTypeColumnMap(featureTypeColumnMap)
-featureTypeReferenceTablePath = featureTypePath + f'FeatureTypeTable.xlsx'
-saveFeatureTypeReferenceTable(featureTypeColumnMap=mergedFeatureTypeColumnMap,
-                              savePath=featureTypeReferenceTablePath)
+featureTypeTablePath = featureTypePath + f'FeatureTypeTable.xlsx'
+SaveFeatureTypeTable(featureTypeColumnMap=mergedFeatureTypeColumnMap,
+                              savePath=featureTypeTablePath)
 
 def getFeatureTypeDisplayName(typeName):
     """
@@ -510,7 +510,7 @@ def getFeatureTypeDisplayName(typeName):
     return key
 
 # 橫向的 feature type 明細表：第一列為 Feature Type 名稱，第二列為 feature size，非 mergedFeature 排前面、mergedFeature 排最後
-featureTypeTablePath = featureTypePath + f'FeatureTypeSize.csv'
+featureTypeSizePath = featureTypePath + f'FeatureTypeSize.csv'
 allTypeKeys = list(mergedFeatureTypeColumnMap.keys())
 otherTypeKeys = [k for k in allTypeKeys if not k.startswith('mergedFeature')]
 mergedTypeKeys = [k for k in allTypeKeys if k.startswith('mergedFeature')]
@@ -524,11 +524,11 @@ for typeName in orderedTypeKeys:
     featureTypesRow.append(displayName)
     featureSizesRow.append(len(columnList))
 
-with open(featureTypeTablePath, 'w', encoding='utf-8', newline='') as f:
+with open(featureTypeSizePath, 'w', encoding='utf-8', newline='') as f:
     writer = csv.writer(f)
     writer.writerow(featureTypesRow)
     writer.writerow(featureSizesRow)
-print(f"{len(mergedFeatureTypeColumnMap)} 類 feature type 明細表已儲存到 {featureTypeTablePath}")
+print(f"{len(mergedFeatureTypeColumnMap)} 類 feature type 明細表已儲存到 {featureTypeSizePath}")
 
 # ======================================================================================================================
 # 依 feature type 拆分表格用的工具函式（encode 後、normalize 後都會用到）
@@ -672,14 +672,10 @@ for normalizeMethod in normalizeMethodList:
     # filteredValNmlzDf.to_csv(filterValNmlzPath)
 
     # 被過濾掉的 feature 名稱清單，以及依所屬 feature type 分組的清單
-    if normalizeMethod == "standard":
-        removeFeatureListPath = filterPath + f'RemoveFeatureList-Standard.json'
-        with open(removeFeatureListPath, 'w', encoding='utf-8') as f:
-            json.dump(removeList, f, ensure_ascii=False, indent=2)
-    elif normalizeMethod == "robust":
-        removeFeatureListPath = filterPath + f'RemoveFeatureList-Robust.json'
-        with open(removeFeatureListPath, 'w', encoding='utf-8') as f:
-            json.dump(removeList, f, ensure_ascii=False, indent=2)   
+    methodLabel = normalizeMethod.capitalize()
+    removeFeatureListPath = filterPath + f'RemoveFeatureList-{methodLabel}.json'
+    with open(removeFeatureListPath, 'w', encoding = "utf-8") as f:
+        json.dump(removeList, f, ensure_ascii = False, indent = 2)
 
     columnToFeatureType = {column: typeName for typeName, columnList in mergedFeatureTypeColumnMap.items() for column in columnList}
     removeFeatureTypeDict = {}
@@ -687,32 +683,16 @@ for normalizeMethod in normalizeMethodList:
         typeName = columnToFeatureType.get(column, 'unknown')
         removeFeatureTypeDict.setdefault(typeName, []).append(column)
 
-    if normalizeMethod == "standard":
-        removeFeatureTypeListPath = filterPath + f'RemoveFeatureDict-Standard.json'
-        with open(removeFeatureTypeListPath, 'w', encoding='utf-8') as f:
-            json.dump(removeFeatureTypeDict, f, ensure_ascii=False, indent=2)
-    elif normalizeMethod == "robust":
-        removeFeatureTypeListPath = filterPath + f'RemoveFeatureDict-Robust.json'
-        with open(removeFeatureTypeListPath, 'w', encoding='utf-8') as f:
-            json.dump(removeFeatureTypeDict, f, ensure_ascii=False, indent=2)
+    removeFeatureDictPath = filterPath + f"RemoveFeatureDict-{methodLabel}.json"
+    with open(removeFeatureDictPath, 'w', encoding='utf-8') as f:
+        json.dump(removeFeatureTypeDict, f, ensure_ascii=False, indent=2)
 
-
-    # print(f"[{normalizeMethod}] Feature Stat 過濾完成，共過濾掉 {len(removeList)} 個 feature（分屬 {len(removeFeatureTypeDict)} 個 feature type），"
-    #       f"剩餘 {filteredTrainNmlzDf.shape[1]} 欄，結果已儲存到 {filterTrainNmlzPath}、{filterIndpNmlzPath}、{filterValNmlzPath}、"
-    #       f"{removeFeatureListPath} 與 {removeFeatureTypeListPath}")
-
-    # feature filter 完成後，把過濾後剩餘欄位數輸出成獨立的每個 normalizeMethod 一份對照表（新增 Feature Number
-    # After Filtering 欄位），檔名依 normalizeMethod 區分，避免 normalizeMethodList 有多個方法時互相覆蓋
-    if normalizeMethod == "standard":    
-        featureTypeFilterSummaryPath = filterPath + f'FeatureTypeTable-Flitering-Standard.xlsx'
-        saveFeatureTypeReferenceTable(featureTypeColumnMap=mergedFeatureTypeColumnMap,
-                                    savePath=featureTypeFilterSummaryPath,
-                                    removeList=removeList)
-    elif normalizeMethod == "robust":    
-        featureTypeFilterSummaryPath = filterPath + f'FeatureTypeTable-Flitering-Robust.xlsx'
-        saveFeatureTypeReferenceTable(featureTypeColumnMap=mergedFeatureTypeColumnMap,
-                                    savePath=featureTypeFilterSummaryPath,
-                                    removeList=removeList)
+    featureTypeFilterSummaryPath = os.path.join(
+        filterPath + f"FeatureTypeTable-Filtering-{methodLabel}.xlsx"
+    )
+    SaveFeatureTypeTable(featureTypeColumnMap=mergedFeatureTypeColumnMap,
+                                        savePath=featureTypeFilterSummaryPath,
+                                        removeList=removeList)
 
     # 依 feature type 拆分過濾後的大表格，每個 feature type 各自存成一個 csv，train/indp/val 各自一個資料夾
     filteredFeatureTypeSplitBaseDir = filterPath + f"SingleFeature-{normalizeMethod}/"
