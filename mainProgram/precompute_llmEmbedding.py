@@ -16,16 +16,17 @@ import sys
 current_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(current_dir, ".."))
 
-from userPackage.LoadDataset import LoadDataset
-from userPackage.FeatureStat_llmEmbedding import LLMEmbeddingFeature
+from DataFeatureProcess.LoadDataset import LoadDataset
+from DataFeatureProcess.EncodePlmEmbeddings import LLMEmbeddingFeature
 
-dataName = 'NeuroP_1'
-paramPath = "../data/param/"
+baseOutputPath = "../Data-NeuroP/RawFeature/"
+encodePath = baseOutputPath + "EncodeData/"
+# nmlzPath = baseOutputPath + "nmlzData/"
 
-MainDatasetNegFastaPath = "../data/MainDatasetNeg.fasta"
-MainDatasetPosFastaPath = "../data/MainDatasetPos.fasta"
-DS_IndpNegFastaPath = "../data/DS_IndpNeg.fasta"
-DS_IndpPosFastaPath = "../data/DS_IndpPos.fasta"
+MainDatasetNegFastaPath = "../Data-NeuroP/MainDatasetNeg.fasta"
+MainDatasetPosFastaPath = "../Data-NeuroP/MainDatasetPos.fasta"
+DS_IndpNegFastaPath = "../Data-NeuroP/DS_IndpNeg.fasta"
+DS_IndpPosFastaPath = "../Data-NeuroP/DS_IndpPos.fasta"
 
 # 只需要覆蓋到「會被用到的序列」即可，DS_Train/DS_Val 是從 MainDataset 切出來的子集，
 # 不會產生 MainDataset 以外的新序列，所以不需要重現 Main_FeatureStk_emb.py 裡的切分邏輯
@@ -40,7 +41,7 @@ blockSize = max(len(seq) for seq in allSeqDict.values())
 
 llmEmbeddingDict = {
     "Usage": True,
-    "modelDirPath": paramPath + f'{dataName}_llmEmbedding',  # 要跟 FeatureConfig.py 動態設定的值一致
+    "modelDirPath": encodePath + f'llmEmbedding',  # 要跟 FeatureConfig.py 動態設定的值一致
     "blockSize": blockSize,
     # key 須跟 FeatureConfig.py 的 llmEmbeddingFeatureDict 保持一致，快取檔名才會對得上；
     # 這裡全部開啟（True）先把要用到的模型都算好快取，之後在 FeatureConfig.py 裡開關哪些模型都不用重算

@@ -1,17 +1,17 @@
-from devPackage.PackageModelAmp import EncodeModelAmp
-from devPackage.PackageiFeature import iFeature
-from devPackage.PackagePFeature import PFeature
-from devPackage.OVP import OVP
-from devPackage.PackageBoruta import BorutaPackage
-from devPackage.Normalization import Normalization
+from DevPackage.PackageModelAmp import EncodeModelAmp
+from DevPackage.PackageiFeature import iFeature
+from DevPackage.PackagePFeature import PFeature
+from DevPackage.OVP import OVP
+from DevPackage.PackageBoruta import BorutaPackage
+from DevPackage.Normalization import Normalization
 import pandas as pd
 import pickle
 import json
 import os
 from MLProcess.PycaretWrapper import PycaretWrapper
-from devPackage.PackageCenterGDP import centerGDP
+from DevPackage.PackageCenterGDP import centerGDP
 # from userPackage.FeatureStat_wordEmbedding import WordEmbeddingFeature
-from userPackage.FeatureStat_llmEmbedding import LLMEmbeddingFeature
+from DataFeatureProcess.EncodePlmEmbeddings import LLMEmbeddingFeature
 
 class EncodeAllFeatures:
     def __init__(self):
