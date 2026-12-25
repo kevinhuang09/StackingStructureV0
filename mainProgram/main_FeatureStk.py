@@ -11,6 +11,7 @@ def setMatplotlibBackend(disablePopup):
     """disablePopup=True: 使用Agg backend，禁止彈出圖表視窗；disablePopup=False: 維持預設backend，正常跳出視窗"""
     if disablePopup:
         matplotlib.use('Agg')
+        # 查為何要用Agg
 
 setMatplotlibBackend(disablePlotPopup)
 
@@ -18,8 +19,9 @@ import sys, os
 
 def setupParentPath(enableVscodeParentPath):
     """
-    enableVscodeParentPath=True:
-    使用Pycharm, Vscode進行編譯時，把上一層目錄加入sys.path，方便import套件
+    進行編譯時，把上一層目錄加入sys.path，方便import套件
+    使用Pycharm跑時enableVscodeParentPath=False
+    使用Vscode跑時enableVscodeParentPath=True
     """
     if enableVscodeParentPath:
         current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -31,17 +33,16 @@ setupParentPath(useVscodeParentPath)
 import copy
 import csv
 import json
-from userPackage.Package_Encode import EncodeAllFeatures
-from userPackage.FeatureStat import FeatureStat
+from DataFeatureProcess.Package_Encode import EncodeAllFeatures
+from DataFeatureProcess.FeatureStat import FeatureStat
 from openpyxl import Workbook
 from openpyxl.styles import Alignment
 
 from sklearn.model_selection import train_test_split
+from DataFeatureProcess.LoadDataset import LoadDataset
+from DataFeatureProcess.EncodePlmEmbeddings import LLMEmbeddingFeature
 
-from userPackage.LoadDataset import LoadDataset
-from userPackage.FeatureStat_llmEmbedding import LLMEmbeddingFeature
-
-from userPackage.FeatureConfig import (
+from DataFeatureProcess.FeatureTypeConfig import (
     ifeatureDict,
     PfeatureDict,
     AMPfeatureDict,
@@ -51,19 +52,20 @@ from userPackage.FeatureConfig import (
     featureDict,
 )
 
-def buildOVPC_GAAC_formulaFeatureDict():
+def updateMergedFeat_GFO():
     """
-    以 featureDict 為基礎，把原本各自獨立的 OVPC(ovpFeature)、GAAC(iFeature)、formula(ampFeature)
+    GFO代表GAAC、formula、OVPC的合併
+    以 featureDict 為基礎，把原本各自獨立的GAAC、formula、OVPC
     三個開關關閉，取代成一個新群組 mergedFeature 底下的單一開關 OVPC_GAAC_formula 來代表這三者。
     其餘特徵開關維持不變。統計 feature type 數量時，三個獨立項目變成一個合併項目，理論上會少兩個。
     """
     newFeatureDict = copy.deepcopy(featureDict)
 
-    newFeatureDict['iFeature']['GAAC'] = False
+    newFeatureDict['iFeature']['GAAC'] = False                #把三個特徵關掉 
     newFeatureDict['ampFeature']['formula'] = False
     newFeatureDict['ovpFeature']['OVPC'] = False
 
-    newFeatureDict['mergedFeature'] = {'OVPC,GAAC,formula': True}
+    newFeatureDict['mergedFeature'] = {'GAAC,formula,OVPC': True}    #新增mergedFeature類別
 
     return newFeatureDict
 
@@ -77,9 +79,9 @@ SINGLE_VALUE_FEATURE_NAME_LIST = [
     "hopp_woods", "janin", "kytedoolittle", "SE", "charge_density"
 ]
 
-def buildSingleValueCombineFeatureDict():
+def updateMergedFeat_Single():
     """
-    將單一數值型理化性質特徵關閉，
+    修改featDict，將單一數值型理化性質特徵關閉
     改為在 mergedFeature 底下新增單一開關 SingleValueCombine。
     """
     newFeatureDict = copy.deepcopy(featureDict)
@@ -98,7 +100,7 @@ def buildSingleValueCombineFeatureDict():
     # 在 mergedFeature 加入合併開關 (避免覆蓋已存在的 mergedFeature)
     # if 'mergedFeature' not in newFeatureDict:
     #     newFeatureDict['mergedFeature'] = {}
-    newFeatureDict['mergedFeature'][f'{",".join(map(str, SINGLE_VALUE_FEATURE_NAME_LIST))}'] = True
+    newFeatureDict['mergedFeature']['singleCombined'] = True
 
     return newFeatureDict
 
@@ -281,14 +283,12 @@ featureEncodePath = rawFeaturePath + "EncodeData/"
 # featureEncodeAllPath = featureEncodePath + "SingleFeature/"
 nmlzPath = rawFeaturePath + "NmlzData/"
 filterPath = rawFeaturePath + "FilteredData/"
-os.makedirs(rawFeaturePath, exist_ok = True)
-os.makedirs(featureTypePath, exist_ok = True)
-os.makedirs(featureEncodePath, exist_ok = True)
-# os.makedirs(featureEncodeAllPath, exist_ok = True)
-os.makedirs(nmlzPath, exist_ok = True)
-os.makedirs(filterPath, exist_ok = True)
-# mlDataPath = "../data-NeuroP/mlData/"  # 內含 data 檔案 ex : train_F390.csv, boruta 檔案 ex :Boruta-featRank-RF.csv
 paramPath = "../Data-NeuroP/param/"  # 內含檔案: featureTypeDict.pkl, normalize.pkl
+
+for path in [rawFeaturePath, featureTypePath, featureEncodePath, 
+             nmlzPath, filterPath, paramPath]:
+    os.makedirs(path, exist_ok = True)
+# mlDataPath = "../data-NeuroP/mlData/"  # 內含 data 檔案 ex : train_F390.csv, boruta 檔案 ex :Boruta-featRank-RF.csv
 
 # featureDict['llmEmbeddingFeature']['modelDirPath'] = paramPath + f'{dataName}_llmEmbedding'
 
@@ -314,35 +314,38 @@ def saveFastaSeqCountStat(enable, fastaStatPath, statItems, statLabel='Fasta', f
             f.write(f"{csvName},{len(seqDict)}\n")
     print(f"{statLabel} 數量統計已儲存到{fastaStatPath}中")
 
+# 變數小寫開頭
 # DataSet載入區
 # 載入Main Dataset
-MainDatasetNegFastaPath = "../Data-NeuroP/MainDatasetNeg.fasta"
-MainDatasetPosFastaPath = "../Data-NeuroP/MainDatasetPos.fasta"
+mainDatasetNegFastaPath = "../Data-NeuroP/MainDatasetNeg.fasta"
+mainDatasetPosFastaPath = "../Data-NeuroP/MainDatasetPos.fasta"
 
 # 載入DS_Indp
-DS_IndpNegFastaPath = "../Data-NeuroP/DS_IndpNeg.fasta"
-DS_IndpPosFastaPath = "../Data-NeuroP/DS_IndpPos.fasta"
+dS_IndpNegFastaPath = "../Data-NeuroP/DS_IndpNeg.fasta"
+dS_IndpPosFastaPath = "../Data-NeuroP/DS_IndpPos.fasta"
 
 ldObj = LoadDataset(minSeqLength=5)
-MainDatasetNegSeqDict = ldObj.readFasta(MainDatasetNegFastaPath)
-MainDatasetPosSeqDict = ldObj.readFasta(MainDatasetPosFastaPath)
-DS_IndpNegSeqDict = ldObj.readFasta(DS_IndpNegFastaPath)
-DS_IndpPosSeqDict = ldObj.readFasta(DS_IndpPosFastaPath)
+mainDatasetNegSeqDict = ldObj.readFasta(mainDatasetNegFastaPath)
+mainDatasetPosSeqDict = ldObj.readFasta(mainDatasetPosFastaPath)
+dS_IndpNegSeqDict = ldObj.readFasta(dS_IndpNegFastaPath)
+dS_IndpPosSeqDict = ldObj.readFasta(dS_IndpPosFastaPath)
 
+# 獨立一個 class
 # 印出並儲存當前序列數量統計
 fastaStatPath = "../Data-NeuroP/fasta_seq_count.csv"
 saveFastaSeqCountStat(enable=b_saveFastaSeqCountStat,
                       fastaStatPath=fastaStatPath,
                       statItems=[
-                          ('MainDatasetNeg', os.path.basename(MainDatasetNegFastaPath), MainDatasetNegSeqDict),
-                          ('MainDatasetPos', os.path.basename(MainDatasetPosFastaPath), MainDatasetPosSeqDict),
-                          ('DS_IndpNeg', os.path.basename(DS_IndpNegFastaPath), DS_IndpNegSeqDict),
-                          ('DS_IndpPos', os.path.basename(DS_IndpPosFastaPath), DS_IndpPosSeqDict),
+                          ('MainDatasetNeg', os.path.basename(mainDatasetNegFastaPath), mainDatasetNegSeqDict),
+                          ('MainDatasetPos', os.path.basename(mainDatasetPosFastaPath), mainDatasetPosSeqDict),
+                          ('DS_IndpNeg', os.path.basename(dS_IndpNegFastaPath), dS_IndpNegSeqDict),
+                          ('DS_IndpPos', os.path.basename(dS_IndpPosFastaPath), dS_IndpPosSeqDict),
                       ])
 
 # ======================================================================================================================
+# Data cut 獨立一個 class
 # 將 MainDataset 依 9:1 切分為 DS_Train / DS_Val（neg, pos 各自切分以維持類別比例）
-splitTestSize = 0.1
+splitValSize = 0.1 # 修改1
 splitRandomState = 42
 
 from difflib import SequenceMatcher
@@ -382,8 +385,8 @@ def splitSeqDictByCluster(seqDict, test_size, random_state, tmpPrefix):
     print(f'{tmpPrefix}: {len(set(groups))} 群 → train {len(train)} 條, val {len(val)} 條')
     return train, val
 
-DS_TrainNegSeqDict, DS_ValNegSeqDict = splitSeqDictByCluster(MainDatasetNegSeqDict, splitTestSize, splitRandomState, paramPath + 'cdhit_neg')
-DS_TrainPosSeqDict, DS_ValPosSeqDict = splitSeqDictByCluster(MainDatasetPosSeqDict, splitTestSize, splitRandomState, paramPath + 'cdhit_pos')
+dS_TrainNegSeqDict, dS_ValNegSeqDict = splitSeqDictByCluster(mainDatasetNegSeqDict, splitValSize, splitRandomState, paramPath + 'cdhit_neg')
+dS_TrainPosSeqDict, dS_ValPosSeqDict = splitSeqDictByCluster(mainDatasetPosSeqDict, splitValSize, splitRandomState, paramPath + 'cdhit_pos')
 # ======================================================================================================================
 # ======================================================================================================================
 # 把切好的三個資料集存成 fasta，給 cd-hit / cd-hit-2d 驗證 Train 與 Val / Indp 之間的序列相似度用
@@ -399,9 +402,9 @@ def saveSeqDictToFasta(seqDict, fastaPath):
     return len(seqDict)
 
 splitFastaItems = {
-    'DS_Train': (DS_TrainPosSeqDict, DS_TrainNegSeqDict),
-    'DS_Val':   (DS_ValPosSeqDict,   DS_ValNegSeqDict),
-    'DS_Indp':  (DS_IndpPosSeqDict,  DS_IndpNegSeqDict),
+    'DS_Train': (dS_TrainPosSeqDict, dS_TrainNegSeqDict),
+    'DS_Val':   (dS_ValPosSeqDict,   dS_ValNegSeqDict),
+    'DS_Indp':  (dS_IndpPosSeqDict,  dS_IndpNegSeqDict),
 }
 for dsName, (posDict, negDict) in splitFastaItems.items():
     nPos = saveSeqDictToFasta(posDict, splitFastaDir + f'{dsName}_pos.fasta')
@@ -409,12 +412,12 @@ for dsName, (posDict, negDict) in splitFastaItems.items():
     nAll = saveSeqDictToFasta({**posDict, **negDict}, splitFastaDir + f'{dsName}_all.fasta')
     print(f"[fasta] {dsName}: pos {nPos}, neg {nNeg}, all {nAll} → {splitFastaDir}")
     if nAll != nPos + nNeg:
-        print(f"  ⚠ {dsName} 的正負樣本有 {nPos + nNeg - nAll} 個序列名稱重複，合併檔筆數變少，請檢查 fasta 名稱")
+        print(f"{dsName} 的正負樣本有 {nPos + nNeg - nAll} 個序列名稱重複，合併檔筆數變少，請檢查 fasta 名稱")
 # 只需要少量序列來辨識每個 feature type 產生的欄位名稱，不需要整個 DS_Train
 columnDiscoverySampleSize = 5
 columnDiscoverySampleDataDict = {
-    0: dict(list(DS_TrainNegSeqDict.items())[:columnDiscoverySampleSize]),
-    1: dict(list(DS_TrainPosSeqDict.items())[:columnDiscoverySampleSize]),
+    0: dict(list(dS_TrainNegSeqDict.items())[:columnDiscoverySampleSize]),
+    1: dict(list(dS_TrainPosSeqDict.items())[:columnDiscoverySampleSize]),
     -1: None
 }
 
@@ -425,15 +428,15 @@ saveFastaSeqCountStat(enable=b_saveFastaSeqCountStat,
                       fileMode='a',
                       writeHeader=False,
                       statItems=[
-                          ('DS_TrainNeg', 'DS_TrainNeg', DS_TrainNegSeqDict),
-                          ('DS_TrainPos', 'DS_TrainPos', DS_TrainPosSeqDict),
-                          ('DS_ValNeg', 'DS_ValNeg', DS_ValNegSeqDict),
-                          ('DS_ValPos', 'DS_ValPos', DS_ValPosSeqDict),
+                          ('DS_TrainNeg', 'DS_TrainNeg', dS_TrainNegSeqDict),
+                          ('DS_TrainPos', 'DS_TrainPos', dS_TrainPosSeqDict),
+                          ('DS_ValNeg', 'DS_ValNeg', dS_ValNegSeqDict),
+                          ('DS_ValPos', 'DS_ValPos', dS_ValPosSeqDict),
                       ])
 
-DS_TrainDataDict = {0 : DS_TrainNegSeqDict, 1 : DS_TrainPosSeqDict, -1 : None}
-DS_IndpDataDict = {0 : DS_IndpNegSeqDict, 1 : DS_IndpPosSeqDict, -1 : None}
-DS_ValDataDict = {0 : DS_ValNegSeqDict, 1 : DS_ValPosSeqDict, -1 : None}
+DS_TrainDataDict = {0 : dS_TrainNegSeqDict, 1 : dS_TrainPosSeqDict, -1 : None}
+DS_IndpDataDict = {0 : dS_IndpNegSeqDict, 1 : dS_IndpPosSeqDict, -1 : None}
+DS_ValDataDict = {0 : dS_ValNegSeqDict, 1 : dS_ValPosSeqDict, -1 : None}
 
 def saveDataDictToCsv(dataDict, csvPath):
     """把 dataDict（{-1/0/1: {序列名稱: 序列}}）攤平存成 csv，欄位為 name, sequence, label"""
@@ -472,11 +475,11 @@ featureTypeColumnMap = discoverFeatureTypeColumnMap(originalFeatureDict, columnD
 # saveFeatureTypeReferenceTable(featureTypeColumnMap=featureTypeColumnMap,
                             #   savePath=featureTypeReferenceTablePath)
 
-featureDict = buildOVPC_GAAC_formulaFeatureDict()
+featureDict = updateMergedFeat_GFO()
 count2, names2 = countEnabledFeatureType(featureDict)
 print(f"OVPC_GAAC_formula 啟用的 feature type 數量: {count2}")
 
-featureDict = buildSingleValueCombineFeatureDict()
+featureDict = updateMergedFeat_Single()
 count3, names3 = countEnabledFeatureType(featureDict)
 print(f"singleValueCombine 啟用的 feature type 數量: {count3}")
 
@@ -530,7 +533,7 @@ with open(featureTypeSizePath, 'w', encoding='utf-8', newline='') as f:
     writer.writerow(featureSizesRow)
 print(f"{len(mergedFeatureTypeColumnMap)} 類 feature type 明細表已儲存到 {featureTypeSizePath}")
 
-# ======================================================================================================================
+# # ======================================================================================================================
 # 依 feature type 拆分表格用的工具函式（encode 後、normalize 後都會用到）
 def getFeatureTypeFileName(typeName):
     """把 feature type 名稱轉成適合當檔名的字串（mergedFeature 底下的合併項目名稱太長，改用簡短名稱）"""
@@ -575,9 +578,9 @@ encodeObj.featureDict = originalFeatureDict
 # LLM embedding(ESM/T5)是凍結參數的預訓練模型，不需要（也不能）用自己的資料集重新訓練，
 # 但推論時的 padding 長度(blockSize)要統一，才能確保 DS_Train/DS_Indp/DS_Val 用同一套標準去算 embedding，
 # 因此在這裡先算出全部資料集中最長序列的長度，動態設定進 llmEmbeddingFeature 的 blockSize
-AllSeqDict = {**DS_TrainNegSeqDict, **DS_TrainPosSeqDict,
-              **DS_IndpNegSeqDict, **DS_IndpPosSeqDict,
-              **DS_ValNegSeqDict, **DS_ValPosSeqDict}
+AllSeqDict = {**dS_TrainNegSeqDict, **dS_TrainPosSeqDict,
+              **dS_IndpNegSeqDict, **dS_IndpPosSeqDict,
+              **dS_ValNegSeqDict, **dS_ValPosSeqDict}
 originalFeatureDict['llmEmbeddingFeature']['blockSize'] = max(len(seq) for seq in AllSeqDict.values())
 
 encodeDS_TrainDf = encodeObj.dataEncodeOutPut(dataDict = DS_TrainDataDict)

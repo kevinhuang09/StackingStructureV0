@@ -4,13 +4,12 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-
 class LLMEmbeddingFeature:
     """
     把每條胺基酸序列丟入預訓練好的蛋白質語言模型(ESM / T5)，取得該序列的 embedding 向量，
     依 llmEmbeddingDict 裡 ESM、T5 各自的開關，各自算出一組固定維度的向量當作該序列的特徵；
     多個方法同時開啟時，各自的欄位會水平合併成一份輸出 DataFrame，可當成一種新的 feature type 併入
-    既有的 featureDict 系統(用法比照 WordEmbeddingFeature 與 devPackage 底下各個
+    既有的 featureDict 系統(用法比照 WordEmbeddingFeature 與 DevPackage 底下各個
     XXX(seqDict, featureDict).getOutputDf() 的介面)。
 
     跟 WordEmbeddingFeature 最大的不同：ESM/T5 是「預訓練好、參數凍結」的模型，不需要(也不能)用

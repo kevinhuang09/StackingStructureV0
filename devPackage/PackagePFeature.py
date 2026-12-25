@@ -52,7 +52,7 @@ class PFeature:
 
     std = 'ARNDCQEGHILKMFPSTWYV'
 
-    def DDOR(self, out="../devPackage/intermediate files/DDOR.csv"):
+    def DDOR(self, out="../DevPackage/intermediate files/DDOR.csv"):
         nameList = []
         sequenceList = []
         for i in self.fastaLi:
@@ -86,10 +86,10 @@ class PFeature:
         f.truncate()
         f.close()
         sys.stdout = sys.__stdout__
-        df = pd.read_csv("../devPackage/intermediate files/DDOR.csv", index_col=[-1]).reset_index(drop=True)
+        df = pd.read_csv("../DevPackage/intermediate files/DDOR.csv", index_col=[-1]).reset_index(drop=True)
         return df
 
-    def RRI(self, out="../devPackage/intermediate files/RRI.csv"):
+    def RRI(self, out="../DevPackage/intermediate files/RRI.csv"):
         nameList = []
         sequenceList = []
         for i in self.fastaLi:
@@ -134,10 +134,10 @@ class PFeature:
             print(" ")
         f.truncate()
         sys.stdout = sys.__stdout__
-        df = pd.read_csv("../devPackage/intermediate files/RRI.csv", index_col=[-1]).reset_index(drop=True)
+        df = pd.read_csv("../DevPackage/intermediate files/RRI.csv", index_col=[-1]).reset_index(drop=True)
         return df
 
-    def SER(self, out="../devPackage/intermediate files/SER.csv"):
+    def SER(self, out="../DevPackage/intermediate files/SER.csv"):
         data = list(self.seqs)
         Val = np.zeros(len(data))
         GH = []
@@ -171,10 +171,10 @@ class PFeature:
             writer.writerow(('SER_A', 'SER_C', 'SER_D', 'SER_E', 'SER_F', 'SER_G', 'SER_H', 'SER_I', 'SER_K', 'SER_L',
                              'SER_M', 'SER_N', 'SER_P', 'SER_Q', 'SER_R', 'SER_S', 'SER_T', 'SER_V', 'SER_W', 'SER_Y'));
             writer.writerows(GH);
-        df = pd.read_csv("../devPackage/intermediate files/SER.csv").reset_index(drop=True)
+        df = pd.read_csv("../DevPackage/intermediate files/SER.csv").reset_index(drop=True)
         return df
 
-    def SEP(self, out="../devPackage/intermediate files/SEP.csv"):
+    def SEP(self, out="../DevPackage/intermediate files/SEP.csv"):
         data = list(self.seqs)
         GH = []
         for i in range(len(data)):
@@ -207,10 +207,10 @@ class PFeature:
             writer.writerow(
                 ('SEP_A', 'SEP_C', 'SEP_D', 'SEP_E', 'SEP_F', 'SEP_G', 'SEP_H', 'SEP_I', 'SEP_K', 'SEP_L', 'SEP_M', 'SEP_N', 'SEP_P', 'SEP_Q', 'SEP_R', 'SEP_S', 'SEP_T', 'SEP_V', 'SEP_W', 'SEP_Y'));
             writer.writerows(GH);
-        df = pd.read_csv("../devPackage/intermediate files/SEP.csv").reset_index(drop=True)
+        df = pd.read_csv("../DevPackage/intermediate files/SEP.csv").reset_index(drop=True)
         return df
 
-    def SE(self, out="../devPackage/intermediate files/SE.csv"):
+    def SE(self, out="../DevPackage/intermediate files/SE.csv"):
         data = list(self.seqs)
         Val = []
         header = ["Shannon-Entropy"]
@@ -232,10 +232,10 @@ class PFeature:
             writer = csv.writer(file, delimiter='\n');
             writer.writerow(header)
             writer.writerow(Val);
-        df = pd.read_csv("../devPackage/intermediate files/SE.csv").reset_index(drop=True)
+        df = pd.read_csv("../DevPackage/intermediate files/SE.csv").reset_index(drop=True)
         return df
 
-    def QSO(self, gap, out="../devPackage/intermediate files/QSO.csv", w=0.1):
+    def QSO(self, gap, out="../DevPackage/intermediate files/QSO.csv", w=0.1):
         ff = []
         seqs = self.seqs
         for i in range(0, len(seqs)):
@@ -243,8 +243,8 @@ class PFeature:
         if min(ff) < gap:
             print("Error: All sequences' length should be higher than :", gap)
         else:
-            mat1 = pd.read_csv("../devPackage/PFeaturedata/Schneider-Wrede.csv", index_col='Name')
-            mat2 = pd.read_csv("../devPackage/PFeaturedata/Grantham.csv", index_col='Name')
+            mat1 = pd.read_csv("../DevPackage/PFeaturedata/Schneider-Wrede.csv", index_col='Name')
+            mat2 = pd.read_csv("../DevPackage/PFeaturedata/Grantham.csv", index_col='Name')
             s1 = []
             s2 = []
             for i in range(0, len(seqs)):
@@ -295,7 +295,7 @@ class PFeature:
                 [pd.DataFrame(pp1, columns=h1), pd.DataFrame(pp2, columns=h2), pd.DataFrame(pp3, columns=h3),
                  pd.DataFrame(pp4, columns=h4)], axis=1), 4)
             zz5.to_csv(out, index=None, encoding='utf-8')
-        df = pd.read_csv("../devPackage/intermediate files/QSO.csv").reset_index(drop=True)
+        df = pd.read_csv("../DevPackage/intermediate files/QSO.csv").reset_index(drop=True)
         return df
 
 
