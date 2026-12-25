@@ -195,6 +195,8 @@ class LLMEmbeddingFeature:
             dim = cls._ESM_MODEL_DIM.get(esmModelName, 1280)
             embFeatObj.model_esm, embFeatObj.alphabet = torch.hub.load("facebookresearch/esm:main", esmModelName)
             embFeatObj.model_esm.to(device)
+            if esmModelName.startswith("esm1"):
+                embFeatObj.model_esm.float()
             rowLi = [embFeatObj.esmInfer(seq) for seq in tqdm(seqLi, desc=f"{methodName} embedding")]
             del embFeatObj.model_esm
 
