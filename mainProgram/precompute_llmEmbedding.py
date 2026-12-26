@@ -20,7 +20,8 @@ from DataFeatureProcess.LoadDataset import LoadDataset
 from DataFeatureProcess.EncodePlmEmbeddings import LLMEmbeddingFeature
 
 baseOutputPath = "../Data-NeuroP/RawFeature/"
-encodePath = baseOutputPath + "EncodeData/"
+encodePlmCachePath = baseOutputPath + "cacheData/"
+os.makedirs(encodePlmCachePath, exist_ok = True)
 # nmlzPath = baseOutputPath + "nmlzData/"
 
 MainDatasetNegFastaPath = "../Data-NeuroP/MainDatasetNeg.fasta"
@@ -41,7 +42,7 @@ blockSize = max(len(seq) for seq in allSeqDict.values())
 
 llmEmbeddingDict = {
     "Usage": True,
-    "modelDirPath": encodePath + f'llmEmbedding',  # 要跟 FeatureConfig.py 動態設定的值一致
+    "modelDirPath": encodePlmCachePath + f'llmEmbedding',  # 要跟 FeatureConfig.py 動態設定的值一致
     "blockSize": blockSize,
     # key 須跟 FeatureConfig.py 的 llmEmbeddingFeatureDict 保持一致，快取檔名才會對得上；
     # 這裡全部開啟（True）先把要用到的模型都算好快取，之後在 FeatureConfig.py 裡開關哪些模型都不用重算
