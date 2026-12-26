@@ -243,9 +243,25 @@ class LLMEmbeddingFeature:
             #   2. RotaryEmbedding 用 precision=config.torch_dtype 判斷要不要把 cos/sin cache 轉成 fp16，
             #      但 config.torch_dtype 在 config.json 存的是字串 "float32" 不是真正的 torch.dtype 物件，
             #      導致比較永遠不成立、cache 一直停留在 fp32，跟其餘轉成 fp16 的張量型別對不上而報錯
+            # from transformers import AutoTokenizer, AutoModel, AutoConfig
+            # _, glmModelName = paramLi
+            # dim = cls._PROTEINGLM_MODEL_DIM.get(glmModelName, cls._PROTEINGLM_MODEL_DIM_DEFAULT)
+            # embFeatObj.tokenizer = AutoTokenizer.from_pretrained(glmModelName, trust_remote_code=True)
             from transformers import AutoTokenizer, AutoModel, AutoConfig
             _, glmModelName = paramLi
             dim = cls._PROTEINGLM_MODEL_DIM.get(glmModelName, cls._PROTEINGLM_MODEL_DIM_DEFAULT)
+            # modeling_proteinglm.py 頂層 import deepspeed，但只用在 get_checkpoint_fn() 查 gradient
+            # checkpointing 有沒有設定，推論(no_grad)用不到；Windows 裝 deepspeed 很麻煩，
+            # 這裡塞一個假模組讓它 import 過關，is_configured() 回 False 就會改用 torch.utils.checkpoint
+            import sys
+            import types
+            if "deepspeed" not in sys.modules:
+                deepspeedStub = types.ModuleType("deepspeed")
+                deepspeedStub.checkpointing = types.SimpleNamespace(
+                    is_configured=lambda: False,
+                    checkpoint=None,
+                )
+                sys.modules["deepspeed"] = deepspeedStub
             embFeatObj.tokenizer = AutoTokenizer.from_pretrained(glmModelName, trust_remote_code=True)
             glmConfig = AutoConfig.from_pretrained(glmModelName, trust_remote_code=True)
             glmConfig.max_length = glmConfig.seq_length
