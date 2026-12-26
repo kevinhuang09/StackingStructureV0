@@ -293,7 +293,7 @@ encodePlmCachePath = rawFeaturePath + "PlmCacheData/"
 
 # LLM embedding 快取位置與開關：modelDirPath 必須跟 precompute_llmEmbedding.py 的前綴一致，
 # 快取檔 llmEmbedding_<方法小寫>_cache.csv 才對得上；這段要在 originalFeatureDict deepcopy 之前執行
-featureDict['llmEmbeddingFeature']['modelDirPath'] = encodePlmCachePath + 'llmEmbedding'
+featureDict['llmEmbeddingFeature']['modelDirPath'] = encodePlmCachePath
 featureDict['llmEmbeddingFeature']['Usage'] = True
 for methodName in ['ESM_150M', 'ESM_35M', 'ESM_650M', 'ESM_3B', 'ESM_1b_650M',
                    'T5_ProstT5', 'T5_XL_UniRef50', 'T5_XL_Bfd',
