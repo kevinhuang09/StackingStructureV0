@@ -4,6 +4,18 @@ import gc
 import numpy as np
 from transformers import T5Tokenizer,T5EncoderModel
 
+"""
+main_PlmEmbeddings.py 定義了 EmbeddingsFeature 類別，提供
+ esmInfer、t5Infer、bertInfer、proteinglmInfer 四個推論方法，
+ 對應 ESM、T5／Ankh、Bert、ProteinGLM 五個蛋白質語言模型家族。 
+ 每個方法把一條胺基酸序列 tokenize 後送進預訓練模型
+ 再將 token embedding 沿序列軸加總，
+ 回傳一個固定維度的一維向量。 它本身不讀資料、也不管快取，
+ 而是由 EncodePlmEmbeddings.py 在快取未命中時 import 並呼叫，
+ 算出的向量再由對方存成 CSV 快取供後續特徵工程使用。
+"""
+
+
 class EmbeddingsFeature:
     def __init__(self, block_size):
         self.block_size = block_size

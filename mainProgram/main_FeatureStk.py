@@ -288,9 +288,21 @@ paramPath = "../Data-NeuroP/param/"  # 內含檔案: featureTypeDict.pkl, normal
 for path in [rawFeaturePath, featureTypePath, featureEncodePath, 
              nmlzPath, filterPath, paramPath]:
     os.makedirs(path, exist_ok = True)
+encodePlmCachePath = rawFeaturePath + "cacheData/"
 # mlDataPath = "../data-NeuroP/mlData/"  # 內含 data 檔案 ex : train_F390.csv, boruta 檔案 ex :Boruta-featRank-RF.csv
 
-# featureDict['llmEmbeddingFeature']['modelDirPath'] = paramPath + f'{dataName}_llmEmbedding'
+# LLM embedding 快取位置與開關：modelDirPath 必須跟 precompute_llmEmbedding.py 的前綴一致，
+# 快取檔 llmEmbedding_<方法小寫>_cache.csv 才對得上；這段要在 originalFeatureDict deepcopy 之前執行
+featureDict['llmEmbeddingFeature']['modelDirPath'] = encodePlmCachePath + 'llmEmbedding'
+featureDict['llmEmbeddingFeature']['Usage'] = True
+for methodName in ['ESM_150M', 'ESM_35M', 'ESM_650M', 'ESM_3B', 'ESM_1b_650M',
+                   'T5_ProstT5', 'T5_XL_UniRef50', 'T5_XL_Bfd',
+                   'Ankh_Base', 'Ankh_Large',
+                   'Bert_ProtBert', 'Bert_ProtBertBfd']:
+    featureDict['llmEmbeddingFeature'][methodName][0] = True
+for methodName in ['ProteinGLM_10B_mlm', 'ProteinGLM_7B_clm']:
+    if methodName in featureDict['llmEmbeddingFeature']:
+        featureDict['llmEmbeddingFeature'][methodName][0] = False
 
 normalizeMethodList = ['standard', 'robust']  # normalization 目前先用standard 可自行改list
 
