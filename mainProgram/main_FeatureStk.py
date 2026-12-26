@@ -288,7 +288,7 @@ paramPath = "../Data-NeuroP/param/"  # 內含檔案: featureTypeDict.pkl, normal
 for path in [rawFeaturePath, featureTypePath, featureEncodePath, 
              nmlzPath, filterPath, paramPath]:
     os.makedirs(path, exist_ok = True)
-encodePlmCachePath = rawFeaturePath + "cacheData/"
+encodePlmCachePath = rawFeaturePath + "PlmCacheData/"
 # mlDataPath = "../data-NeuroP/mlData/"  # 內含 data 檔案 ex : train_F390.csv, boruta 檔案 ex :Boruta-featRank-RF.csv
 
 # LLM embedding 快取位置與開關：modelDirPath 必須跟 precompute_llmEmbedding.py 的前綴一致，

@@ -20,7 +20,7 @@ from DataFeatureProcess.LoadDataset import LoadDataset
 from DataFeatureProcess.EncodePlmEmbeddings import LLMEmbeddingFeature
 
 baseOutputPath = "../Data-NeuroP/RawFeature/"
-encodePlmCachePath = baseOutputPath + "cacheData/"
+encodePlmCachePath = baseOutputPath + "PlmCacheData/"
 os.makedirs(encodePlmCachePath, exist_ok = True)
 # nmlzPath = baseOutputPath + "nmlzData/"
 

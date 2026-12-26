@@ -55,7 +55,7 @@ class LLMEmbeddingFeature:
     "Usage"、"modelDirPath"、"blockSize" 都不是方法名稱，不會被當成 LLM embedding 方法處理。
     """
 
-    _ESM_MODEL_DIM = {
+    eSMModelDim = {
         "esm2_t6_8M_UR50D": 320,
         "esm2_t12_35M_UR50D": 480,
         "esm2_t30_150M_UR50D": 640,
@@ -69,7 +69,7 @@ class LLMEmbeddingFeature:
         "esm1v_t33_650M_UR90S_4": 1280,
         "esm1v_t33_650M_UR90S_5": 1280,
     }
-    _T5_MODEL_DIM = {
+    t5ModelDim = {
         "Rostlab/ProstT5": 1024,
         "Rostlab/prot_t5_xl_uniref50": 1024,
         "Rostlab/prot_t5_xl_bfd": 1024,
@@ -77,33 +77,33 @@ class LLMEmbeddingFeature:
         "Rostlab/prot_t5_xxl_bfd": 1024,
         "Rostlab/prot_t5_base_mt_uniref50": 768,
     }
-    _T5_MODEL_DIM_DEFAULT = 1024  # 新模型忘記加進 _T5_MODEL_DIM 時的保底值
-    _ANKH_MODEL_DIM = {
+    t5ModelDimDefault = 1024  # 新模型忘記加進 _T5_MODEL_DIM 時的保底值
+    ankhModelDim = {
         "ElnaggarLab/ankh-base": 768,
         "ElnaggarLab/ankh-large": 1536,
         "ElnaggarLab/ankh2-large": 1536,
     }
-    _ANKH_MODEL_DIM_DEFAULT = 1536  # 新模型忘記加進 _ANKH_MODEL_DIM 時的保底值
-    _BERT_MODEL_DIM = {
+    ankhModelDimDefault = 1536  # 新模型忘記加進 _ANKH_MODEL_DIM 時的保底值
+    bertModelDim = {
         "Rostlab/prot_bert": 1024,
         "Rostlab/prot_bert_bfd": 1024,
     }
-    _BERT_MODEL_DIM_DEFAULT = 1024  # 新模型忘記加進 _BERT_MODEL_DIM 時的保底值
-    _NON_METHOD_KEY_TUPLE = ("modelDirPath", "Usage", "blockSize")
+    bertModelDimDefault = 1024  # 新模型忘記加進 _BERT_MODEL_DIM 時的保底值
+    nonMethodKeyTuple = ("modelDirPath", "Usage", "blockSize")
 
-    _PROTEINGLM_MODEL_DIM = {
+    proteinglmModelDim = {
         "biomap-research/proteinglm-100b-int4": 10240,
         "biomap-research/proteinglm-10b-mlm": 4352,
         "proteinglm/proteinglm-7b-clm": 4096,
     }
-    _PROTEINGLM_MODEL_DIM_DEFAULT = 10240
+    proteinglmModelDimDefault = 10240
 
     def __init__(self, seqDict, llmEmbeddingDict):
         self.seqsNameLi = list(seqDict.keys())
         self.modelDirPath = llmEmbeddingDict.get("modelDirPath")
         self.blockSize = llmEmbeddingDict.get("blockSize")
         self.methodItemLi = [(name, paramLi) for name, paramLi in llmEmbeddingDict.items()
-                             if name not in self._NON_METHOD_KEY_TUPLE]
+                             if name not in self.nonMethodKeyTuple]
         # 總開關 Usage 為 False 時，不論底下各方法開關為何都不執行
         self.b_start = llmEmbeddingDict.get("Usage", False) is True and any(
             paramLi[0] for _, paramLi in self.methodItemLi)
@@ -192,7 +192,7 @@ class LLMEmbeddingFeature:
         # key 開頭 "ESM"/"T5" 判斷要用哪個模型架構推論，同一族可以有多個不同模型名稱的 key（如 "ESM_650M"、"ESM_3B"）
         if methodName.startswith("ESM"):
             _, esmModelName = paramLi
-            dim = cls._ESM_MODEL_DIM.get(esmModelName, 1280)
+            dim = cls.eSMModelDim.get(esmModelName, 1280)
             embFeatObj.model_esm, embFeatObj.alphabet = torch.hub.load("facebookresearch/esm:main", esmModelName)
             embFeatObj.model_esm.to(device)
             if esmModelName.startswith("esm1"):
@@ -203,7 +203,7 @@ class LLMEmbeddingFeature:
         elif methodName.startswith("T5"):
             from transformers import T5Tokenizer, T5EncoderModel
             _, t5ModelName = paramLi
-            dim = cls._T5_MODEL_DIM.get(t5ModelName, cls._T5_MODEL_DIM_DEFAULT)
+            dim = cls.t5ModelDim.get(t5ModelName, cls.t5ModelDimDefault)
             embFeatObj.model_t5 = T5EncoderModel.from_pretrained(t5ModelName)
             embFeatObj.tokenizer = T5Tokenizer.from_pretrained(t5ModelName, do_lower_case=False)
             embFeatObj.model_t5.to(device)
@@ -214,7 +214,7 @@ class LLMEmbeddingFeature:
             # Ankh 底層架構同為 T5EncoderModel + T5Tokenizer，因此借用 t5Infer 的推論流程
             from transformers import T5Tokenizer, T5EncoderModel
             _, ankhModelName = paramLi
-            dim = cls._ANKH_MODEL_DIM.get(ankhModelName, cls._ANKH_MODEL_DIM_DEFAULT)
+            dim = cls.ankhModelDim.get(ankhModelName, cls.ankhModelDimDefault)
             embFeatObj.model_t5 = T5EncoderModel.from_pretrained(ankhModelName)
             embFeatObj.tokenizer = T5Tokenizer.from_pretrained(ankhModelName, do_lower_case=False)
             embFeatObj.model_t5.to(device)
@@ -225,7 +225,7 @@ class LLMEmbeddingFeature:
             # ProtTrans 系列的 ProtBert：BertModel + BertTokenizer，跟 T5 系列不同要多去掉開頭 [CLS]，見 bertInfer
             from transformers import BertTokenizer, BertModel
             _, bertModelName = paramLi
-            dim = cls._BERT_MODEL_DIM.get(bertModelName, cls._BERT_MODEL_DIM_DEFAULT)
+            dim = cls.bertModelDim.get(bertModelName, cls.bertModelDimDefault)
             embFeatObj.model_bert = BertModel.from_pretrained(bertModelName)
             embFeatObj.tokenizer = BertTokenizer.from_pretrained(bertModelName, do_lower_case=False)
             embFeatObj.model_bert.to(device)
@@ -249,7 +249,7 @@ class LLMEmbeddingFeature:
             # embFeatObj.tokenizer = AutoTokenizer.from_pretrained(glmModelName, trust_remote_code=True)
             from transformers import AutoTokenizer, AutoModel, AutoConfig
             _, glmModelName = paramLi
-            dim = cls._PROTEINGLM_MODEL_DIM.get(glmModelName, cls._PROTEINGLM_MODEL_DIM_DEFAULT)
+            dim = cls.proteinglmModelDim.get(glmModelName, cls.proteinglmModelDimDefault)
             # modeling_proteinglm.py 頂層 import deepspeed，但只用在 get_checkpoint_fn() 查 gradient
             # checkpointing 有沒有設定，推論(no_grad)用不到；Windows 裝 deepspeed 很麻煩，
             # 這裡塞一個假模組讓它 import 過關，is_configured() 回 False 就會改用 torch.utils.checkpoint
