@@ -184,7 +184,7 @@ class LLMEmbeddingFeature:
         # 延遲載入，避免沒有 cache miss(不需要真的跑模型)時，環境也被要求安裝 torch/transformers/esm 這些重量級套件
         # (這樣才能讓沒裝 torch 的環境，只要 embedding cache 已經算好，也能正常匯入這個模組並讀 cache)
         import torch
-        from main_T5_ESM import EmbeddingsFeature
+        from main_PlmEmbeddings import EmbeddingsFeature
 
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         embFeatObj = EmbeddingsFeature(blockSize)
