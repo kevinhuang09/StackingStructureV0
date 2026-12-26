@@ -57,8 +57,8 @@ llmEmbeddingDict = {
     "Ankh_Large": [True, "ElnaggarLab/ankh-large"],
     "Bert_ProtBert": [True, "Rostlab/prot_bert"],
     "Bert_ProtBertBfd": [True, "Rostlab/prot_bert_bfd"],
-    "ProteinGLM_10B_mlm": [True, "biomap-research/proteinglm-10b-mlm"],
-    "ProteinGLM_7B_clm": [True, "proteinglm/proteinglm-7b-clm"],
+    "ProteinGLM_10B_mlm": [False, "biomap-research/proteinglm-10b-mlm"],
+    "ProteinGLM_7B_clm": [False, "proteinglm/proteinglm-7b-clm"],
     # ESMC 架構跟 ESM2 不同，FeatureStat_llmEmbedding.py 尚未支援推論，先關閉保留位置
     "ESMC_300M": [False, "esmc_300m"],
     "ESMC_600M": [False, "esmc_600m"],
