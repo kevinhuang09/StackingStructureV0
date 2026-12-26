@@ -134,7 +134,8 @@ class LLMEmbeddingFeature:
     def _getMethodCachePath(self, methodName):
         if self.modelDirPath is None:
             return None
-        return f'{self.modelDirPath}_{methodName.lower()}_cache.csv'
+        cacheFileName = f'PlmEmbedding{methodName.replace("_", "")}Cache.csv'
+        return os.path.join(self.modelDirPath, cacheFileName)
 
     # ------------------------------------------------------------------
     # 快取讀寫：以「序列字串」為 index，而非序列名稱，讓不同資料集/不同名稱的相同序列都能命中快取
