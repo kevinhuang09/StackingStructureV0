@@ -126,7 +126,12 @@ class EmbeddingsFeature:
         batch_tokens = batch_tokens.to(device)  # 這裡保持 int64，不轉換 dtype
 
         # 將模型轉換為 FP16
-        self.model_esm.to(device).to(torch.float16)
+        # self.model_esm.to(device).to(torch.float16)
+        # ESM2 轉 FP16；ESM-1b 有 emb_layer_norm_before，FP16 會跟它的 FP32 權重衝突，改跑 FP32
+        if getattr(self.model_esm, "emb_layer_norm_before", None) is None:
+            self.model_esm.to(device).to(torch.float16)
+        else:
+            self.model_esm.to(device).to(torch.float32)
 
         # 不再 padding/truncate 到 self.block_size，讓每條序列依照自己實際長度推論；
         # 只保留一個很寬鬆的安全上限，避免異常長序列造成記憶體爆炸
