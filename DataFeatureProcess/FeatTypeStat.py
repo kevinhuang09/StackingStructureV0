@@ -193,7 +193,7 @@ class FeatTypeStat:
         if groupName == 'mergedFeature':
             if displayName == 'OVPC,GAAC,formula':
                 displayName = 'OVPC_GAAC_formula'
-            elif self.singleValueFeatList and displayName == ','.join(self.singleValueFeatList):
+            elif (self.singleValueFeatList and displayName == ','.join(self.singleValueFeatList)) or len(displayName) > 50:
                 displayName = 'SingleValueCombine'
         return f'{groupName}.{displayName}'
 
