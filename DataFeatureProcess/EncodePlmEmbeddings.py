@@ -170,13 +170,16 @@ class LLMEmbeddingFeature:
             cacheDf = cacheDf[~cacheDf.index.duplicated(keep='last')]
             cls._saveCache(cacheDf, cachePath)
 
+        # 確保不論有沒有跑 if，快取 index 都沒有重複（避免 loc[seq] 回傳多列變成 3D）
+        cacheDf = cacheDf[~cacheDf.index.duplicated(keep='last')]
+
         # 依 seqDict 目前的順序，從快取表裡把每條序列的向量取出來組成輸出 DataFrame
         columnPrefix = methodName.lower()
         vectorSize = cacheDf.shape[1]
         rowLi = [cacheDf.loc[seq].values for seq in seqDict.values()]
         columnNameLi = [f'{columnPrefix}_{i}' for i in range(vectorSize)]
         return pd.DataFrame(rowLi, columns=columnNameLi)
-
+    
     # ------------------------------------------------------------------
     # 實際呼叫 ESM / T5 模型算 embedding：一次載入模型，跑完所有缺快取的序列後立刻釋放 GPU 顯存
     # ------------------------------------------------------------------
