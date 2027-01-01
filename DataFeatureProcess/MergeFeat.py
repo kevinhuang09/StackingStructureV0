@@ -1,4 +1,4 @@
-class UpdateMergeFeat:
+class MergeFeat:
     # single features list
     SINGLE_VALUE_FEATURE_NAME_LIST = [
         "length", "calculate_mw", "calculate_charge", "isoelectric_point",
@@ -12,7 +12,7 @@ class UpdateMergeFeat:
     def __init__(self, featureDict):
         self._featureDict = featureDict
 
-    def updateMergedFeat_GFO(self):
+    def mergedFeat_GFO(self):
         """
         GFO = GAAC、formula、OVPC 合併。
         關閉三個獨立開關，改在 mergedFeature 底下開啟 'GAAC,formula,OVPC'。
@@ -26,7 +26,7 @@ class UpdateMergeFeat:
 
         return self
 
-    def updateMergedFeat_Single(self):
+    def mergedFeat_Single(self):
         """
         關閉單一數值型理化性質特徵，
         改在 mergedFeature 底下開啟 'singleCombined'。

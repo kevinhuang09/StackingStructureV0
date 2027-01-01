@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-class LLMEmbeddingFeature:
+class plmEmbFeature:
     """
     把每條胺基酸序列丟入預訓練好的蛋白質語言模型(ESM / T5)，取得該序列的 embedding 向量，
     依 llmEmbeddingDict 裡 ESM、T5 各自的開關，各自算出一組固定維度的向量當作該序列的特徵；
@@ -23,7 +23,7 @@ class LLMEmbeddingFeature:
     出現在不同資料集)，都能命中快取不用重算；快取檔案會持續累積、越用越快。
 
     llmEmbeddingDict 的格式：
-        "Usage"        : 整個 llmEmbeddingFeature type 的總開關；False 時不論底下各方法開關為何都不會執行
+        "Usage"        : 整個 plmEmbFeature type 的總開關；False 時不論底下各方法開關為何都不會執行
         "ESM_xxx"      : [開關, esmModel名稱]，key 開頭須為 "ESM"，例如
                           "esm2_t33_650M_UR50D"(輸出1280維) 或 "esm2_t36_3B_UR50D"(輸出2560維)；
                           可以同時放多個 "ESM_xxx" key（如 "ESM_650M"、"ESM_3B"）各自獨立開關，

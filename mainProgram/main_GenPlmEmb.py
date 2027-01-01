@@ -17,7 +17,7 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(current_dir, ".."))
 
 from DataFeatureProcess.LoadDataset import LoadDataset
-from DataFeatureProcess.EncodePlmEmbeddings import LLMEmbeddingFeature
+from DataFeatureProcess.EncodePlmEmbeddings import plmEmbFeature
 
 baseOutputPath = "../Data-NeuroP/RawFeature/"
 encodePlmCachePath = baseOutputPath + "PlmCacheData/"
@@ -44,7 +44,7 @@ llmEmbeddingDict = {
     "Usage": True,
     "modelDirPath": encodePlmCachePath,  # 要跟 FeatureConfig.py 動態設定的值一致
     "blockSize": blockSize,
-    # key 須跟 FeatureConfig.py 的 llmEmbeddingFeatureDict 保持一致，快取檔名才會對得上；
+    # key 須跟 FeatureConfig.py 的 plmEmbFeatureDict 保持一致，快取檔名才會對得上；
     # 這裡全部開啟（True）先把要用到的模型都算好快取，之後在 FeatureConfig.py 裡開關哪些模型都不用重算
     "ESM_150M": [True, "esm2_t30_150M_UR50D"],
     "ESM_35M": [True, "esm2_t12_35M_UR50D"],
@@ -66,5 +66,5 @@ llmEmbeddingDict = {
 }
 
 print(f"共 {len(allSeqDict)} 條序列（含重複）需要計算 embedding，blockSize={blockSize}")
-LLMEmbeddingFeature(allSeqDict, llmEmbeddingDict)
+plmEmbFeature(allSeqDict, llmEmbeddingDict)
 print("ESM/T5/Ankh embedding 快取已計算完成，可以切回 Python 3.8 環境執行 Main_FeatureStk_emb.py 了")
