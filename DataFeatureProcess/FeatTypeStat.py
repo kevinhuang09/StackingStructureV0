@@ -21,18 +21,18 @@ class FeatTypeStat:
         統計傳入的 featureDict 中，有多少個 feature type 被開啟(True)，並列出名稱。
         若未傳入 targetDict，預設統計初始化時存的 self.featureDict。
         """
-        featDict = targetDict if targetDict is not None else self.featureDict
+        featureDict = targetDict if targetDict is not None else self.featureDict
         enabledFeatureList = []
 
-        for groupName, groupDict in featDict.items():
-            if groupName == 'llmEmbeddingFeature':
-                if groupDict.get('Usage') is True:
+        for groupName, groupDict in featureDict.items():
+            if groupName == 'plmEmbFeature':
+                if groupName == 'plmEmbFeature':
                     for key, value in groupDict.items():
-                        if key in ('Usage', 'modelDirPath', 'blockSize'):
+                        if key == 'blockSize':
                             continue
                         if isinstance(value, list) and value[0] is True:
                             enabledFeatureList.append(f'{groupName}.{key}')
-                continue
+                    continue
             if 'Usage' in groupDict:
                 if groupDict.get('Usage') is True:
                     enabledFeatureList.append(f'{groupName}.Usage')
@@ -45,15 +45,15 @@ class FeatTypeStat:
 
     def _buildAllOffFeatureDict(self, baseDict):
         """
-        把 iFeature/pFeature/ampFeature/ovpFeature/llmEmbeddingFeature 底下每個 feature type 開關關閉，
+        把 iFeature/pFeature/ampFeature/ovpFeature/plmEmbFeature 底下每個 feature type 開關關閉，
         centerGDPFeature 整個關閉，保留其餘參數結構。
         """
         offDict = copy.deepcopy(baseDict)
-        for groupName in ['iFeature', 'pFeature', 'ampFeature', 'ovpFeature', 'llmEmbeddingFeature']:
+        for groupName in ['iFeature', 'pFeature', 'ampFeature', 'ovpFeature', 'plmEmbFeature']:
             if groupName not in offDict:
                 continue
             for key, value in offDict[groupName].items():
-                if key in ('modelDirPath', 'Usage', 'blockSize'):
+                if key in 'blockSize':
                     continue
                 if isinstance(value, list):
                     value[0] = False
@@ -62,23 +62,23 @@ class FeatTypeStat:
         offDict['centerGDPFeature']['Usage'] = False
         return offDict
 
-    def _getRealEnabledFeatureTypeList(self, featDict):
+    def _getRealEnabledFeatureTypeList(self, featureDict):
         """列出真正會產生欄位的 feature type（(groupName, key) tuple 清單）"""
         enabledList = []
         for groupName in ['iFeature', 'pFeature', 'ampFeature', 'ovpFeature']:
-            if groupName not in featDict:
+            if groupName not in featureDict:
                 continue
-            for key, value in featDict[groupName].items():
+            for key, value in featureDict[groupName].items():
                 if value is True or (isinstance(value, list) and value[0] is True):
                     enabledList.append((groupName, key))
-        if featDict['centerGDPFeature'].get('Usage') is True:
+        if featureDict['centerGDPFeature'].get('Usage') is True:
             enabledList.append(('centerGDPFeature', 'Usage'))
-        if featDict['llmEmbeddingFeature'].get('Usage') is True:
-            for key, value in featDict['llmEmbeddingFeature'].items():
-                if key in ('Usage', 'modelDirPath', 'blockSize'):
+        if 'plmEmbFeature' in featureDict:
+            for key, value in featureDict['plmEmbFeature'].items():
+                if key == 'blockSize':
                     continue
                 if isinstance(value, list) and value[0] is True:
-                    enabledList.append(('llmEmbeddingFeature', key))
+                    enabledList.append(('plmEmbFeature', key))
         return enabledList
 
     def discoverFeatureTypeColumnMap(self):

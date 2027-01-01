@@ -12,7 +12,7 @@ reuseLv1FinalizedModel = True  # True: 若某個 feature type 在 Main_MLStkLv1.
                                 # 底下已有存好的 finalized model），直接讀取來 predict，不重新 tune。
                                 # 原因：iFeature/pFeature/ampFeature/ovpFeature/centerGDP 這些 feature type 跟 embedding 無關，
                                 # 兩邊 Main_FeatureStk(_emb).py 算出來的數值理論上完全一樣，重新訓練是浪費時間；
-                                # 只有 Main_MLStkLv1.py 沒有的 feature type（例如 llmEmbeddingFeature.ESM/T5）才會真的重新訓練。
+                                # 只有 Main_MLStkLv1.py 沒有的 feature type（例如 plmEmbFeature.ESM/T5）才會真的重新訓練。
                                 # False 則完全恢復原本行為，所有 feature type 都照 tune_model 開關重新訓練/讀取。
 # ======================================================================================================================
 # 測試用開關：跟 Main_MLStkLv1_debug.py 功能完全相同，只差在把 feature type 與 model 數量都縮小方便快速測試

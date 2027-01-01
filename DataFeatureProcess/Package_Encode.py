@@ -11,7 +11,7 @@ import os
 from MLProcess.PycaretWrapper import PycaretWrapper
 from DevPackage.PackageCenterGDP import centerGDP
 # from userPackage.FeatureStat_wordEmbedding import WordEmbeddingFeature
-from DataFeatureProcess.EncodePlmEmbeddings import LLMEmbeddingFeature
+from DataFeatureProcess.EncodePlmEmbeddings import plmEmbFeature
 
 class EncodeAllFeatures:
     def __init__(self):
@@ -39,18 +39,21 @@ class EncodeAllFeatures:
                 emaObj = EncodeModelAmp(inputData, self.featureDict['ampFeature'])  # windows 拉出去dict
                 eovpObj = OVP(inputData, self.featureDict['ovpFeature'])
                 eigObj = centerGDP(inputData, self.featureDict['centerGDPFeature'])
-                ellmObj = LLMEmbeddingFeature(inputData, self.featureDict['llmEmbeddingFeature'])
+
                 a = eifObj.getOutputDf()
                 b = epfObj.getOutputDf()
                 c = emaObj.getOutputDf()
                 d = eovpObj.getOutputDf()
                 g = eigObj.getOutputDf()
-                h = ellmObj.getOutputDf()
-                encodedDf = pd.concat([a, b], axis=1)
-                encodedDf = pd.concat([encodedDf, c], axis=1)
-                encodedDf = pd.concat([encodedDf, d], axis=1)
-                encodedDf = pd.concat([encodedDf, g], axis=1)
-                encodedDf = pd.concat([encodedDf, h], axis=1)
+
+                encodedDf = pd.concat([a, b, c, d, g], axis=1)
+
+                # 只有存在 plmEmbFeature 時才計算並合併
+                if 'plmEmbFeature' in self.featureDict:
+                    ellmObj = plmEmbFeature(inputData, self.featureDict['plmEmbFeature'])
+                    h = ellmObj.getOutputDf()
+                    encodedDf = pd.concat([encodedDf, h], axis=1)
+
                 encodedDf.insert(encodedDf.shape[1], 'y', label)
                 encodedDfList.append(encodedDf)
             else:
